@@ -1,0 +1,116 @@
+﻿@page "/products/edit/{id:int}"
+@using ProductAspirePOC.Web.Services
+@using System.Text.Json.Nodes
+@using ProductAspirePOC.Shared.Models
+@inject HttpClient http
+@inject NavigationManager navManager
+@inject ProductAPIClient productAPIClient
+@rendermode InteractiveServer
+
+
+<div class="row">
+  <div class="col-lg-8">
+    <h1 class="mb-5">Edit Product</h1>
+
+    @if (product == null)
+    {
+      <p><em>Loading......</em></p>
+    }
+    else
+    {
+      <div class="row mb-3">
+        <label class="col-md-4 col-form-label">Product Name</label>
+        <div class="col-md-8">
+          <input class="form-control-plaintext" value="@Id" readonly>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-md-4 col-form-label">Product Name</label>
+        <div class="col-md-8">
+          <input class="form-control" @bind="@ProductData.ProductName" />
+          <span class="text-danger">@Errors["ProductName"]?[0]</span>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-md-4 col-form-label">Product Description</label>
+        <div class="col-md-8">
+          <input class="form-control" @bind="@ProductData.ProductDescription" />
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-md-4 col-form-label">Category</label>
+        <div class="col-md-8">
+          <input class="form-control" @bind="@ProductData.Category" />
+          <span class="text-danger">@Errors["Category"]?[0]</span>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="col-md-4 col-form-label">Price</label>
+        <div class="col-md-8">
+          <input class="form-control" @bind="@ProductData.Price" />
+          <span class="text-danger">@Errors["Price"]</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="offset-md-4 col-md-4 d-grid">
+          <button class="btn btn-primary" @onclick="SaveProduct">Submit</button>
+        </div>
+        <div class="col-md-4 d-grid">
+          <a class="btn btn-outline-primary" href="/products">Cancel</a>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@code {
+  [Parameter]
+  public int Id { get; set; }
+  public Product? product = null;
+  public ProductDto ProductData { get; set; } = new();
+  public JsonNode Errors { get; set; } = new JsonObject();
+
+  protected override async Task OnParametersSetAsync()
+  {
+    try
+    {
+      product = await http.GetFromJsonAsync<Product>("https://localhost:4000/api/Products/" + Id);
+
+      ProductData.ProductName = product?.ProductName ?? "";
+      ProductData.ProductDescription = product?.ProductDescription ?? "";
+      ProductData.Category = product?.Category ?? "";
+      ProductData.Price = product?.Price ?? 0;
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine("Exception : " + ex.Message);
+    }
+  }
+
+  private async Task SaveProduct()
+  {
+    var response = await productAPIClient.EditProductAsync(Id, ProductData);
+    if (response.IsSuccessStatusCode)
+    {
+      navManager.NavigateTo("/products");
+    }
+    else
+    {
+      var strResponse = await response.Content.ReadAsStringAsync();
+      try
+      {
+        var jsonResponse = JsonNode.Parse(strResponse);
+        Errors = jsonResponse?["errors"] ?? new JsonObject();
+      }
+      catch (Exception ex)
+      {
+        Console.Error.WriteLine($"An error occurred while parsing the response: {ex.Message}");
+      }
+    }
+  }
+}

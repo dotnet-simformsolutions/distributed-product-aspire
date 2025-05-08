@@ -1,0 +1,22 @@
+﻿@page "/products/delete/{id:int}"
+@using ProductAspirePOC.Web.Services
+@inject HttpClient http
+@inject NavigationManager navManager
+@inject ProductAPIClient productAPIClient
+@rendermode InteractiveServer
+
+<h1 class="mb-3">Delete Product</h1>
+<p>Are you sure you want to delete product with ID @Id?</p>
+<button class="btn btn-danger" @onclick="DeleteProduct">Delete</button>
+<a class="btn btn-secondary" href="/products">Cancel</a>
+
+@code {
+  [Parameter]
+  public int Id { get; set; }
+
+  private async Task DeleteProduct()
+  {
+    var response = await productAPIClient.DeleteProductAsync(Id);
+    navManager.NavigateTo("/products");
+  }
+}

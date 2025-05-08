@@ -1,0 +1,11 @@
+﻿namespace ProductAspirePOC.Shared.Models
+{
+  // A simple model representing weather forecast data.
+  public class WeatherForecast
+  {
+    public DateOnly Date { get; set; }
+    public int TemperatureC { get; set; }
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    public string? Summary { get; set; }
+  }
+}

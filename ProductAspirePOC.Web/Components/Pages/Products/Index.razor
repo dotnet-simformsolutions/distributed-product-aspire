@@ -1,0 +1,52 @@
+﻿@page "/products"
+@using ProductAspirePOC.Web.Services
+@using ProductAspirePOC.Shared.Models
+@inject HttpClient Http
+@inject ProductAPIClient productAPIClient
+
+<h1 class="text-center mb-3">List of Products</h1>
+<a class="btn btn-primary mb-3" href="/Products/Create">New Product</a>
+
+@if (products == null)
+{
+  <p><em>Loading......</em></p>
+}
+else
+{
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var product in products)
+      {
+        <tr>
+          <td>@product.Id</td>
+          <td>@product.ProductName</td>
+          <td>@product.ProductDescription</td>
+          <td>@product.Category</td>
+          <td>@product.Price.ToString()</td>
+          <td>
+            <a href="/Products/edit/@product.Id" class="btn btn-success">Edit</a>
+            <a href="/Products/delete/@product.Id" class="btn btn-danger">Delete</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+@code {
+  private List<Product>? products;
+
+  protected override async Task OnInitializedAsync()
+  {
+    products = await productAPIClient.GetProductsAsync();
+  }
+}
