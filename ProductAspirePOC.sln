@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAspirePOC.Web", "Pro
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAspirePOC.Shared", "ProductAspirePOC.Shared\ProductAspirePOC.Shared.csproj", "{B1BDEA4F-0E58-4814-84D2-DC815CAED41E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductAspirePOC.Worker", "ProductAspirePOC.Worker\ProductAspirePOC.Worker.csproj", "{2F92185C-A429-7DD6-7943-F40C78094D0E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,10 @@ Global
 		{B1BDEA4F-0E58-4814-84D2-DC815CAED41E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B1BDEA4F-0E58-4814-84D2-DC815CAED41E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B1BDEA4F-0E58-4814-84D2-DC815CAED41E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2F92185C-A429-7DD6-7943-F40C78094D0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2F92185C-A429-7DD6-7943-F40C78094D0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2F92185C-A429-7DD6-7943-F40C78094D0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2F92185C-A429-7DD6-7943-F40C78094D0E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

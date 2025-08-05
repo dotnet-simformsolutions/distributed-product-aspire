@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using ProductAspirePOC.ApiService.Data;
 using ProductAspirePOC.Shared.Models;
 
@@ -11,9 +12,16 @@ namespace ProductAspirePOC.ApiService.Controller
   public class ProductsController : ControllerBase
   {
     private readonly ApplicationDbContext _context;
+    private readonly IDistributedCache _cache;
+    private readonly bool _cacheEnabled;
 
     // Constructor that receives ApplicationDbContext via Dependency Injection.
-    public ProductsController(ApplicationDbContext context) => _context = context;
+    public ProductsController(ApplicationDbContext context, IDistributedCache cache, IConfiguration config)
+    {
+      _context = context;
+      _cache = cache;
+      _cacheEnabled = config.GetValue<bool>("CacheEnabled", true);
+    }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
@@ -24,11 +32,54 @@ namespace ProductAspirePOC.ApiService.Controller
     [HttpGet("{id}")]
     public async Task<IActionResult> GetProduct(int id)
     {
-      var product = await _context.Products.FindAsync(id);
+      var cacheKey = $"product_{id}";
+      Product? product = null;
 
-      if (product == null)
+      // Try to get product from cache (only if caching is enabled)
+      if (_cacheEnabled)
       {
+        try
+        {
+          var cachedProduct = await _cache.GetStringAsync(cacheKey);
+
+          if (!string.IsNullOrEmpty(cachedProduct))
+          {
+            product = System.Text.Json.JsonSerializer.Deserialize<Product>(cachedProduct);
+            if (product != null)
+              return Ok(product); // Only return if cache hit and deserialization succeeded
+          }
+        }
+        catch (Exception ex)
+        {
+          // Log the cache failure, but always proceed to DB fetch
+          Console.Error.WriteLine($"[Cache Error] Failed to read from cache: {ex.Message}");
+        }
+      }
+
+      // Always proceed to DB fetch if cache fails or is a miss
+      product = await _context.Products.FindAsync(id);
+      if (product == null)
         return NotFound();
+
+      // Try to store in cache, but don’t let it block response (only if caching is enabled)
+      if (_cacheEnabled)
+      {
+        _ = Task.Run(async () =>
+        {
+          try
+          {
+            var serialized = System.Text.Json.JsonSerializer.Serialize(product);
+            var options = new DistributedCacheEntryOptions
+            {
+              AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+            };
+            await _cache.SetStringAsync(cacheKey, serialized, options);
+          }
+          catch (Exception ex)
+          {
+            Console.Error.WriteLine($"[Cache Error] Failed to write to cache: {ex.Message}");
+          }
+        });
       }
 
       return Ok(product);
@@ -47,7 +98,8 @@ namespace ProductAspirePOC.ApiService.Controller
         ProductName = productDto.ProductName,
         ProductDescription = productDto.ProductDescription,
         Category = productDto.Category ?? "",
-        Price = productDto.Price
+        Price = productDto.Price,
+        UpdatedAt = DateTime.UtcNow
       };
 
       _context.Products.Add(product);
@@ -69,6 +121,7 @@ namespace ProductAspirePOC.ApiService.Controller
       product.ProductDescription = productDto.ProductDescription;
       product.Category = productDto.Category;
       product.Price = productDto.Price;
+      product.UpdatedAt = DateTime.UtcNow;
 
       await _context.SaveChangesAsync();
 
