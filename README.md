@@ -25,7 +25,8 @@ This Proof of Concept (PoC) demonstrates the capabilities of the .NET Aspire fra
 - **Telemetry & Observability**: Built-in monitoring, logging, and tracing capabilities
 - **Dashboard**: A visual interface to monitor your application health, resources, and telemetry
 
-Dashboard Previews (from Media/ folder):
+**Aspire Dashboard Preview** 
+– The following previews(from the Media/ folder) illustrate how the Aspire dashboard helps monitor metrics, resources, and distributed traces.
 
 | Visual | Description |
 |--------|-------------|
